@@ -1,6 +1,7 @@
 package be4rjp.sclat.server;
 
 import be4rjp.sclat.Sclat;
+import be4rjp.sclat.manager.PlayerReturnManager;
 import be4rjp.sclat.manager.PlayerStatusMgr;
 import org.bukkit.entity.Player;
 
@@ -75,9 +76,22 @@ class EchoThread extends Thread {
             //命令受け取り用ループ
             while (true) {
                 if((cmd = reader.readLine()) != null) {
+                    
+                    if(cmd.equals("stop")){
+                        socket.close();
+                        System.out.println("Socket closed.");
+                        return;
+                    }
+                    
                     System.out.println(cmd);
 
                     String args[] = cmd.split(" ");
+                    
+                    if(args[0].equals("return") && args.length == 2){
+                        if(args[1].length() == 36){
+                            PlayerReturnManager.addPlayerReturn(args[1]);
+                        }
+                    }
 
                     switch (args[0]) {
                         case "get": {
