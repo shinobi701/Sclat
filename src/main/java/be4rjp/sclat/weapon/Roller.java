@@ -1,7 +1,5 @@
-
 package be4rjp.sclat.weapon;
 
-import be4rjp.dadadachecker.ClickType;
 import be4rjp.sclat.GaugeAPI;
 import be4rjp.sclat.Main;
 import static be4rjp.sclat.Main.conf;
@@ -12,7 +10,6 @@ import be4rjp.sclat.data.KasaData;
 import be4rjp.sclat.data.PlayerData;
 import be4rjp.sclat.data.SplashShieldData;
 import be4rjp.sclat.manager.ArmorStandMgr;
-import be4rjp.sclat.manager.DamageMgr;
 import be4rjp.sclat.manager.DeathMgr;
 import be4rjp.sclat.manager.PaintMgr;
 import be4rjp.sclat.raytrace.BoundingBox;
@@ -53,10 +50,8 @@ public class Roller {
                     cancel();
                     return;
                 }
-    
-                ClickType clickType = Main.dadadaCheckerAPI.getPlayerClickType(player);
                 
-                if(/*data.getTick() >= 6*/clickType == ClickType.NO_CLICK && data.isInMatch()){
+                if(data.getTick() >= 6 && data.isInMatch()){
                     data.setTick(7);
                     data.setIsHolding(false);
                     data.setCanPaint(false);
@@ -77,7 +72,7 @@ public class Roller {
                     if(!data.isInMatch() || !p.isOnline())
                         cancel();
                     
-                    if(data.getIsHolding() && data.getCanPaint() && data.isInMatch() && Main.dadadaCheckerAPI.getPlayerClickType(p) != ClickType.RENDA && p.getGameMode() != GameMode.SPECTATOR){
+                    if(data.getIsHolding() && data.getCanPaint() && data.isInMatch()){
                         if(player.getExp() <= (float)(data.getWeaponClass().getMainWeapon().getRollerNeedInk() / Gear.getGearInfluence(player, Gear.Type.MAIN_INK_EFFICIENCY_UP))){
                             player.sendTitle("", ChatColor.RED + "インクが足りません", 0, 13, 2);
                             return;
@@ -100,34 +95,34 @@ public class Roller {
                         }
                         Vector vec1 = new Vector(vec.getZ() * -1, 0, vec.getX());
                         Vector vec2 = new Vector(vec.getZ(), 0, vec.getX() * -1);
-
+                        
                         //筆系武器
                         if(data.getWeaponClass().getMainWeapon().getIsHude()){
                             Location position = p.getLocation();
                             PaintMgr.PaintHightestBlock(front, p, false, true);
                             p.getLocation().getWorld().spawnParticle(org.bukkit.Particle.BLOCK_DUST, position, 2, 0, 0, 0, 1, bd);
-
+                            
                             for (Player target : Main.getPlugin().getServer().getOnlinePlayers()) {
                                 if(DataMgr.getPlayerData(target).getSettings().ShowEffect_MainWeaponInk())
                                     if(target.getWorld() == p.getWorld())
                                         if(target.getLocation().distance(position) < conf.getConfig().getInt("ParticlesRenderDistance"))
                                             target.spawnParticle(org.bukkit.Particle.BLOCK_DUST, position, 2, 0, 0, 0, 1, bd);
                             }
-
+    
                             double maxDist = 2;
                             for (Player target : Main.getPlugin().getServer().getOnlinePlayers()) {
                                 if(!DataMgr.getPlayerData(target).isInMatch())
                                     continue;
                                 if (target.getLocation().distance(position) <= maxDist) {
                                     if(DataMgr.getPlayerData(p).getTeam() != DataMgr.getPlayerData(target).getTeam() && target.getGameMode().equals(GameMode.ADVENTURE)){
-
+                
                                         double damage = DataMgr.getPlayerData(p).getWeaponClass().getMainWeapon().getRollerDamage();
-    
+                
                                         Sclat.giveDamage(p, target, damage, "killed");
                                     }
                                 }
                             }
-
+                            
                             for(Entity as : player.getWorld().getEntities()){
                                 if (as.getLocation().distance(position) <= maxDist){
                                     if(as instanceof ArmorStand){
@@ -141,7 +136,7 @@ public class Roller {
                             p.setWalkSpeed((float)(data.getWeaponClass().getMainWeapon().getUsingWalkSpeed() * Gear.getGearInfluence(p, Gear.Type.MAIN_SPEC_UP)));
                             return;
                         }
-
+                        
                         //法線ベクトルでロール部分の取得
                         RayTrace rayTrace1 = new RayTrace(front.toVector(), vec1);
                         ArrayList<Vector> positions1 = rayTrace1.traverse(data.getWeaponClass().getMainWeapon().getRollerWidth(), 0.5);
@@ -152,16 +147,16 @@ public class Roller {
                                 break loop;
                             PaintMgr.PaintHightestBlock(position, p, false, true);
                             p.getLocation().getWorld().spawnParticle(org.bukkit.Particle.BLOCK_DUST, position, 2, 0, 0, 0, 1, bd);
-
+                            
                             for (Player target : Main.getPlugin().getServer().getOnlinePlayers()) {
                                 if(DataMgr.getPlayerData(target).getSettings().ShowEffect_MainWeaponInk())
                                     if(target.getWorld() == p.getWorld())
                                         if(target.getLocation().distance(position) < conf.getConfig().getInt("ParticlesRenderDistance"))
                                             target.spawnParticle(org.bukkit.Particle.BLOCK_DUST, position, 2, 0, 0, 0, 1, bd);
                             }
-
+                            
                             double maxDist = 2;
-    
+                            
                             for (Entity as : p.getWorld().getEntities()) {
                                 if (as.getLocation().distance(position) <= maxDist) {
                                     if (as instanceof ArmorStand) {
@@ -183,18 +178,18 @@ public class Roller {
                                     }
                                 }
                             }
-                            
+    
                             for (Player target : Main.getPlugin().getServer().getOnlinePlayers()) {
                                 if(!DataMgr.getPlayerData(target).isInMatch())
                                     continue;
                                 if (target.getLocation().distance(position) <= maxDist) {
                                     if(/*rayTrace1.intersects(new BoundingBox((Entity)target), data.getWeaponClass().getMainWeapon().getRollerWidth(), 0.05)*/true){
                                         if(DataMgr.getPlayerData(p).getTeam() != DataMgr.getPlayerData(target).getTeam() && target.getGameMode().equals(GameMode.ADVENTURE)){
-
+                    
                                             double damage = DataMgr.getPlayerData(p).getWeaponClass().getMainWeapon().getRollerDamage();
-
+                    
                                             Sclat.giveDamage(p, target, damage, "killed");
-
+                    
                                             //AntiNoDamageTime
                                             BukkitRunnable task = new BukkitRunnable(){
                                                 Player p = target;
@@ -209,7 +204,7 @@ public class Roller {
                                     }
                                 }
                             }
-
+                            
                             for(Entity as : player.getWorld().getEntities()){
                                 if (as.getLocation().distance(position) <= maxDist){
                                     if(as instanceof ArmorStand){
@@ -221,8 +216,8 @@ public class Roller {
                                 }
                             }
                         }
-
-
+                        
+                        
                         RayTrace rayTrace2 = new RayTrace(front.toVector(), vec2);
                         ArrayList<Vector> positions2 = rayTrace2.traverse(data.getWeaponClass().getMainWeapon().getRollerWidth(), 0.5);
                         loop : for(int i = 0; i < positions2.size();i++){
@@ -237,9 +232,9 @@ public class Roller {
                                         if(target.getLocation().distance(position) < conf.getConfig().getInt("ParticlesRenderDistance"))
                                             target.spawnParticle(org.bukkit.Particle.BLOCK_DUST, position, 2, 0, 0, 0, 1, bd);
                             }
-
+                            
                             double maxDist = 2;
-    
+                            
                             for (Entity as : p.getWorld().getEntities()) {
                                 if (as.getLocation().distance(position) <= maxDist) {
                                     if (as instanceof ArmorStand) {
@@ -261,23 +256,24 @@ public class Roller {
                                     }
                                 }
                             }
-                            
+    
                             for (Player target : Main.getPlugin().getServer().getOnlinePlayers()) {
-                                if(!DataMgr.getPlayerData(target).isInMatch())
+                                if (!DataMgr.getPlayerData(target).isInMatch())
                                     continue;
                                 if (target.getLocation().distance(position) <= maxDist) {
-                                    if(/*rayTrace1.intersects(new BoundingBox((Entity)target), data.getWeaponClass().getMainWeapon().getRollerWidth(), 0.05)*/true){
-                                        if(DataMgr.getPlayerData(p).getTeam() != DataMgr.getPlayerData(target).getTeam() && target.getGameMode().equals(GameMode.ADVENTURE)){
-
+                                    if (/*rayTrace1.intersects(new BoundingBox((Entity)target), data.getWeaponClass().getMainWeapon().getRollerWidth(), 0.05)*/true) {
+                                        if (DataMgr.getPlayerData(p).getTeam() != DataMgr.getPlayerData(target).getTeam() && target.getGameMode().equals(GameMode.ADVENTURE)) {
+    
                                             double damage = DataMgr.getPlayerData(p).getWeaponClass().getMainWeapon().getRollerDamage();
-
+    
                                             Sclat.giveDamage(p, target, damage, "killed");
-
+    
                                             //AntiNoDamageTime
-                                            BukkitRunnable task = new BukkitRunnable(){
+                                            BukkitRunnable task = new BukkitRunnable() {
                                                 Player p = target;
+    
                                                 @Override
-                                                public void run(){
+                                                public void run() {
                                                     target.setNoDamageTicks(0);
                                                 }
                                             };
@@ -287,20 +283,20 @@ public class Roller {
                                     }
                                 }
                             }
-
+                            
                             for(Entity as : player.getWorld().getEntities()){
                                 if (as.getLocation().distance(position) <= maxDist){
                                     if(as instanceof ArmorStand){
                                         double damage = DataMgr.getPlayerData(p).getWeaponClass().getMainWeapon().getRollerDamage();
                                         ArmorStandMgr.giveDamageArmorStand((ArmorStand)as, damage, p);
-                                    }     
+                                    }
                                 }
                             }
                         }
                         PaintMgr.PaintHightestBlock(eloc, p, false, true);
                         p.setWalkSpeed((float)(data.getWeaponClass().getMainWeapon().getUsingWalkSpeed() * Gear.getGearInfluence(p, Gear.Type.MAIN_SPEC_UP)));
                     }
-                
+                    
                 }catch(Exception e){cancel();}
             }
         };
@@ -341,7 +337,7 @@ public class Roller {
                 data.setCanPaint(true);
                 
             }
-        
+            
         };
         if(pdata.getCanRollerShoot()) {
             task.runTaskLater(Main.getPlugin(), pdata.getWeaponClass().getMainWeapon().getShootTick());
@@ -362,7 +358,7 @@ public class Roller {
     }
     
     public static void Shoot(Player player, Vector v){
-    
+        
         if(player.getGameMode() == GameMode.SPECTATOR) return;
         
         PlayerData data = DataMgr.getPlayerData(player);
@@ -407,18 +403,18 @@ public class Roller {
             @Override
             public void run(){
                 inkball = DataMgr.getMainSnowballNameMap().get(name);
-                        
-                    if(!inkball.equals(ball)){
-                        i+=DataMgr.getSnowballHitCount(name);
-                        DataMgr.setSnowballHitCount(name, 0);
-                    }
+                
+                if(!inkball.equals(ball)){
+                    i+=DataMgr.getSnowballHitCount(name);
+                    DataMgr.setSnowballHitCount(name, 0);
+                }
                 for (Player target : Main.getPlugin().getServer().getOnlinePlayers()) {
                     if(!DataMgr.getPlayerData(target).getSettings().ShowEffect_MainWeaponInk())
                         continue;
                     org.bukkit.block.data.BlockData bd = DataMgr.getPlayerData(p).getTeam().getTeamColor().getWool().createBlockData();
                     target.spawnParticle(org.bukkit.Particle.BLOCK_DUST, inkball.getLocation(), 1, 0, 0, 0, 1, bd);
                 }
-
+                
                 if(i >= tick && !addedFallVec){
                     inkball.setVelocity(fallvec);
                     addedFallVec = true;
@@ -429,7 +425,7 @@ public class Roller {
                     PaintMgr.PaintHightestBlock(inkball.getLocation(), p, true, true);
                 if(inkball.isDead())
                     cancel();
-
+                
                 i++;
             }
         };
